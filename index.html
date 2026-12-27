@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام إدارة المصنع</title>
+    <style>
+        :root {
+            --bg-dark: #070b19;
+            --card-bg: #0f172a;
+            --gold: #ffd700;
+            --gold-dark: #b8860b;
+            --neon-glow: 0 0 12px rgba(255, 215, 0, 0.7), 0 0 25px rgba(0, 240, 255, 0.4);
+            --cyan-neon: #00f0ff;
+        }
+        body {
+            background-color: var(--bg-dark);
+            color: #fff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 15px;
+        }
+        #login-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(7, 11, 25, 0.98);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+        .box {
+            background: var(--card-bg);
+            border: 1px solid var(--gold);
+            box-shadow: var(--neon-glow);
+            border-radius: 15px;
+            padding: 20px;
+            width: 100%;
+            max-width: 400px;
+            box-sizing: border-box;
+            margin-bottom: 15px;
+        }
+        h2, h3 {
+            color: var(--gold);
+            text-align: center;
+            text-shadow: 0 0 8px rgba(255, 215, 0, 0.5);
+            margin-top: 0;
+        }
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0 15px;
+            background: #1e293b;
+            border: 1px solid var(--gold-dark);
+            border-radius: 8px;
+            color: #fff;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+        input:focus {
+            outline: none;
+            border-color: var(--cyan-neon);
+            box-shadow: 0 0 10px var(--cyan-neon);
+        }
+        .btn-royal {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+            color: #000;
+            font-weight: bold;
+            font-size: 16px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            box-shadow: var(--neon-glow);
+            transition: 0.3s;
+            margin-bottom: 10px;
+        }
+        .btn-royal:active { transform: scale(0.97); }
+        .tabs { display: flex; gap: 8px; margin-bottom: 15px; }
+        .tab-btn {
+            flex: 1;
+            padding: 12px 5px;
+            background: var(--card-bg);
+            color: var(--gold);
+            border: 1px solid var(--gold-dark);
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .tab-btn.active {
+            background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+            color: #000;
+            box-shadow: var(--neon-glow);
+        }
+        .section { display: none; }
+        .section.active { display: block; }
+        .sub-btns { display: flex; gap: 10px; margin-bottom: 15px; }
+        .sub-btn {
+            flex: 1;
+            padding: 10px;
+            background: #1e293b;
+            color: #fff;
+            border: 1px solid var(--cyan-neon);
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        .sub-btn.selected {
+            background: var(--cyan-neon);
+            color: #000;
+            font-weight: bold;
+            box-shadow: 0 0 12px var(--cyan-neon);
+        }
+        .emp-badge {
+            background: #1e293b;
+            padding: 8px 12px;
+            border-radius: 8px;
+            border-right: 4px solid var(--cyan-neon);
+            margin-bottom: 15px;
+            font-size: 14px;
+            display: flex;
+            justify-content: space-between;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="login-overlay">
+        <div class="box">
+            <h2>تسجيل دخول الموظف</h2>
+            <label>الاسم الثلاثي للموظف (إجباري):</label>
+            <input type="text" id="emp-name-input" placeholder="اكتب اسمك الثلاثي هنا...">
+            
+            <label>عنوان IP الكمبيوتر الرئيسي:</label>
+            <input type="text" id="server-ip-input" value="192.168.1.100" placeholder="مثال: 192.168.1.100">
+            
+            <button class="btn-royal" onclick="unlockApp()">دخول للنظام</button>
+        </div>
+    </div>
+
+    <div class="emp-badge">
+        <span>الموظف: <strong id="display-emp-name" style="color:var(--gold)"></strong></span>
+        <span onclick="location.reload()" style="color:var(--cyan-neon); cursor:pointer;">تغيير</span>
+    </div>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('security', this)">الأمن</button>
+        <button class="tab-btn" onclick="switchTab('production', this)">الإنتاج</button>
+        <button class="tab-btn" onclick="switchTab('freezing', this)">التجميد</button>
+    </div>
+
+    <div id="security" class="section active box">
+        <h3>قسم الأمن (تسجيل الواردات)</h3>
+        <input type="text" id="sec-car" placeholder="رقم السيارة">
+        <input type="text" id="sec-driver" placeholder="اسم السائق">
+        <input type="number" id="sec-weight" placeholder="وزن الحمولة">
+        <label>إرفاق صور (صورة أو أكثر):</label>
+        <input type="file" id="sec-images" accept="image/*" multiple>
+        <button class="btn-royal" onclick="sendData('الأمن')">إرسال البيانات للخادم</button>
+    </div>
+
+    <div id="production" class="section box">
+        <h3>قسم الإنتاج</h3>
+        <input type="text" id="prod-item" placeholder="تعريف المنتج أو الصنف">
+        <input type="number" id="prod-qty" placeholder="الكمية">
+        <label>إرفاق صور (صورة أو أكثر):</label>
+        <input type="file" id="prod-images" accept="image/*" multiple>
+        <button class="btn-royal" onclick="sendData('الإنتاج')">إرسال البيانات للخادم</button>
+    </div>
+
+    <div id="freezing" class="section box">
+        <h3>قسم التجميد</h3>
+        <div class="sub-btns">
+            <button class="sub-btn selected" id="btn-receive" onclick="setFreezeType('استلام')">استلام</button>
+            <button class="sub-btn" id="btn-deliver" onclick="setFreezeType('تسليم')">تسليم</button>
+        </div>
+        <input type="text" id="frz-item" placeholder="تعريف المنتج أو الصنف">
+        <input type="number" id="frz-qty" placeholder="الكمية">
+        <label>إرفاق صور (صورة أو أكثر):</label>
+        <input type="file" id="frz-images" accept="image/*" multiple>
+        <button class="btn-royal" onclick="sendData('التجميد')">إرسال البيانات للخادم</button>
+    </div>
+
+    <script>
+        let currentEmployee = "";
+        let serverIP = "";
+        let freezeOperation = "استلام";
+
+        function unlockApp() {
+            const nameInput = document.getElementById('emp-name-input').value.trim();
+            const ipInput = document.getElementById('server-ip-input').value.trim();
+            const nameParts = nameInput.split(/\s+/);
+
+            if (nameParts.length < 3) {
+                alert("⚠️ يرجى إدخال الاسم الثلاثي كاملاً (ثلاثة مقاطع على الأقل) لفتح التطبيق.");
+                return;
+            }
+            if (!ipInput) {
+                alert("⚠️ يرجى إدخال عنوان IP الخاص بالكمبيوتر الرئيسي.");
+                return;
+            }
+
+            currentEmployee = nameInput;
+            serverIP = ipInput;
+            document.getElementById('display-emp-name').innerText = currentEmployee;
+            document.getElementById('login-overlay').style.display = 'none';
+        }
+
+        function switchTab(tabId, btn) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            btn.classList.add('active');
+        }
+
+        function setFreezeType(type) {
+            freezeOperation = type;
+            document.getElementById('btn-receive').classList.toggle('selected', type === 'استلام');
+            document.getElementById('btn-deliver').classList.toggle('selected', type === 'تسليم');
+        }
+
+        async function sendData(department) {
+            const formData = new FormData();
+            formData.append('employeeName', currentEmployee);
+            formData.append('department', department);
+
+            let details = {};
+            let fileInput;
+
+            if (department === 'الأمن') {
+                details = {
+                    carNumber: document.getElementById('sec-car').value,
+                    driverName: document.getElementById('sec-driver').value,
+                    weight: document.getElementById('sec-weight').value
+                };
+                fileInput = document.getElementById('sec-images');
+            } else if (department === 'الإنتاج') {
+                details = {
+                    itemName: document.getElementById('prod-item').value,
+                    quantity: document.getElementById('prod-qty').value
+                };
+                fileInput = document.getElementById('prod-images');
+            } else if (department === 'التجميد') {
+                details = {
+                    operationType: freezeOperation,
+                    itemName: document.getElementById('frz-item').value,
+                    quantity: document.getElementById('frz-qty').value
+                };
+                fileInput = document.getElementById('frz-images');
+            }
+
+            formData.append('details', JSON.stringify(details));
+
+            for (let i = 0; i < fileInput.files.length; i++) {
+                formData.append('images', fileInput.files[i]);
+            }
+
+            try {
+                const response = await fetch(`http://${serverIP}:3000/api/submit`, {
+                    method: 'POST',
+                    body: formData
+                });
+                const result = await response.json();
+                if (result.success) {
+                    alert("✅ تم إرسال ورقة البيانات بنجاح باسم: " + currentEmployee);
+                    fileInput.value = "";
+                }
+            } catch (error) {
+                alert("❌ فشل الاتصال بالكمبيوتر الرئيسي. تأكد من الاتصال بنفس شبكة الواي فاي وعنوان IP.");
+            }
+        }
+    </script>
+</body>
+</html>
