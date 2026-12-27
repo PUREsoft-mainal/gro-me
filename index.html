@@ -308,6 +308,17 @@
                 });
                 
                 alert("✅ تم إرسال ورقة البيانات والصور بنجاح إلى سحابة الشركة باسم: " + currentEmployee);
+                if (department === 'الأمن') {
+                    document.getElementById('sec-car').value = "";
+                    document.getElementById('sec-driver').value = "";
+                    document.getElementById('sec-weight').value = "";
+                } else if (department === 'الإنتاج') {
+                    document.getElementById('prod-item').value = "";
+                    document.getElementById('prod-qty').value = "";
+                } else if (department === 'التجميد') {
+                    document.getElementById('frz-item').value = "";
+                    document.getElementById('frz-qty').value = "";
+                }
                 fileInput.value = "";
             } catch (error) {
                 alert("❌ فشل الإرسال. تأكد من اتصال الهاتف بالإنترنت.");
