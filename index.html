@@ -183,7 +183,16 @@
         <label>إرفاق صور (صورة أو أكثر):</label>
         <input type="file" id="frz-images" accept="image/*" multiple>
         <button class="btn-royal" onclick="sendData('التجميد')">إرسال البيانات للخادم</button>
+        body {
+            background-color: var(--bg-dark);
+            color: #fff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 15px 15px 75px 15px; /* مسافة سفلية لشريط الإعلان */
+        }
+
     </div>
+
     <script>
         const GOOGLE_SCRIPT_URL = "ضع_هنا_رابط_الويب_الخاص_بك_الذي_ينتهي_بـ_exec";
         let currentEmployee = "";
