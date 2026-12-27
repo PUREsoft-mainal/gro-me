@@ -263,6 +263,25 @@
             let fileInput;
 
             if (department === 'الأمن') {
+                                if (!document.getElementById('sec-car').value.trim() || 
+                    !document.getElementById('sec-driver').value.trim() || 
+                    !document.getElementById('sec-weight').value.trim()) {
+                    alert("⚠️ يرجى ملء جميع بيانات الأمن (رقم السيارة، اسم السائق، ووزن الحمولة) قبل الإرسال.");
+                    return;
+                }
+            } else if (department === 'الإنتاج') {
+                if (!document.getElementById('prod-item').value.trim() || 
+                    !document.getElementById('prod-qty').value.trim()) {
+                    alert("⚠️ يرجى كتابة تعريف الصنف والكمية في قسم الإنتاج قبل الإرسال.");
+                    return;
+                }
+            } else if (department === 'التجميد') {
+                if (!document.getElementById('frz-item').value.trim() || 
+                    !document.getElementById('frz-qty').value.trim()) {
+                    alert("⚠️ يرجى كتابة تعريف الصنف والكمية في قسم التجميد قبل الإرسال.");
+                    return;
+                }
+            }
                 details = {
                     "نوع_الحركة": securityOperation,
                     "رقم_السيارة": document.getElementById('sec-car').value,
