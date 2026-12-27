@@ -259,11 +259,9 @@
         }
 
         async function sendData(department) {
-            let details = {};
-            let fileInput;
-
+            // 1. فحص الحقول لمنع إرسال بيانات فارغة (يجب أن يكون منفصلاً في البداية)
             if (department === 'الأمن') {
-                                if (!document.getElementById('sec-car').value.trim() || 
+                if (!document.getElementById('sec-car').value.trim() || 
                     !document.getElementById('sec-driver').value.trim() || 
                     !document.getElementById('sec-weight').value.trim()) {
                     alert("⚠️ يرجى ملء جميع بيانات الأمن (رقم السيارة، اسم السائق، ووزن الحمولة) قبل الإرسال.");
@@ -282,6 +280,10 @@
                     return;
                 }
             }
+            let details = {};
+            let fileInput;
+
+            if (department === 'الأمن') {
                 details = {
                     "نوع_الحركة": securityOperation,
                     "رقم_السيارة": document.getElementById('sec-car').value,
