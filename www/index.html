@@ -354,6 +354,21 @@
                 alert("❌ فشل الإرسال. تأكد من اتصال الهاتف بالإنترنت.");
             }
         }
+
+import { AdMob, BannerAdSize, BannerAdPosition } from '@capacitor-community/admob';
+
+async function showBottomBanner() {
+    await AdMob.initialize();
+    await AdMob.showBanner({
+        adId: 'ca-app-pub-3940256099942544/6300978111', // ضع معرف البانر الخاص بك هنا
+        adSize: BannerAdSize.ADAPTIVE_BANNER,
+        position: BannerAdPosition.BOTTOM_CENTER,
+        margin: 0
+    });
+}
+showBottomBanner();
+
+
     </script>
 </body>
 </html>
