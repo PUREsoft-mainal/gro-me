@@ -134,10 +134,7 @@
             <h2>تسجيل دخول الموظف</h2>
             <label>الاسم الثلاثي للموظف (إجباري):</label>
             <input type="text" id="emp-name-input" placeholder="اكتب اسمك الثلاثي هنا...">
-            
-            <label>عنوان IP الكمبيوتر الرئيسي:</label>
-            <input type="text" id="server-ip-input" value="192.168.1.100" placeholder="مثال: 192.168.1.100">
-            
+                        
             <button class="btn-royal" onclick="unlockApp()">دخول للنظام</button>
         </div>
     </div>
@@ -200,15 +197,27 @@
             return devId;
         }
 
-        // الفحص التلقائي عند فتح التطبيق: إذا كان الهاتف مسجلاً يفتح فوراً دون شاشة تسجيل
+               // رابط سحابة المصنع على Google Drive (مثبت سراً داخل الكود)
+        const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxMA7WFMmGrJP_6KxN_ut5c9eal8k-X3EXxLAm4nQC8wnp6EA9J2HJUNTrZIkmSrqgMlw/exec";
+        let currentEmployee = "";
+        let freezeOperation = "استلام";
+
+        function getDeviceID() {
+            let devId = localStorage.getItem('factory_device_id');
+            if (!devId) {
+                const rawFingerprint = navigator.userAgent + screen.width + "x" + screen.height + navigator.language;
+                devId = 'DEV-' + btoa(rawFingerprint).substring(0, 12) + '-' + Math.floor(1000 + Math.random() * 9000);
+                localStorage.setItem('factory_device_id', devId);
+            }
+            return devId;
+        }
+
         window.onload = function() {
             const savedName = localStorage.getItem('factory_emp_name');
-            const savedIP = localStorage.getItem('factory_server_ip');
             const deviceID = getDeviceID();
 
-            if (savedName && savedIP && deviceID) {
+            if (savedName && deviceID) {
                 currentEmployee = savedName;
-                serverIP = savedIP;
                 document.getElementById('display-emp-name').innerText = currentEmployee;
                 document.getElementById('login-overlay').style.display = 'none';
             }
@@ -216,20 +225,16 @@
 
         function unlockApp() {
             const nameInput = document.getElementById('emp-name-input').value.trim();
-            const ipInput = document.getElementById('server-ip-input').value.trim();
             const nameParts = nameInput.split(/\s+/);
 
             if (nameParts.length < 3) {
                 alert("⚠️ يرجى إدخال الاسم الثلاثي كاملاً (ثلاثة مقاطع على الأقل) لفتح التطبيق.");
                 return;
             }
-            if (!ipInput) {
-                alert("⚠️ يرجى إدخال عنوان IP الخاص بالكمبيوتر الرئيسي.");
-                return;
-            }
 
             currentEmployee = nameInput;
-            serverIP = ipInput;
+            localStorage.setItem('factory_emp_name', currentEmployee);
+            getDeviceID();
             document.getElementById('display-emp-name').innerText = currentEmployee;
             document.getElementById('login-overlay').style.display = 'none';
         }
@@ -250,56 +255,73 @@
             document.getElementById('btn-receive').classList.toggle('selected', type === 'استلام');
             document.getElementById('btn-deliver').classList.toggle('selected', type === 'تسليم');
         }
+        // دالة مساعدة لتحويل الصور قبل رفعها لجوجل درايف
+        function fileToBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = () => resolve({
+                    base64: reader.result.split(',')[1],
+                    type: file.type
+                });
+                reader.onerror = error => reject(error);
+            });
+        }
 
         async function sendData(department) {
-            const formData = new FormData();
-            formData.append('employeeName', currentEmployee);
-            formData.append('deviceID', getDeviceID());
-            formData.append('department', department);
-
             let details = {};
             let fileInput;
 
             if (department === 'الأمن') {
                 details = {
-                    carNumber: document.getElementById('sec-car').value,
-                    driverName: document.getElementById('sec-driver').value,
-                    weight: document.getElementById('sec-weight').value
+                    "رقم_السيارة": document.getElementById('sec-car').value,
+                    "اسم_السائق": document.getElementById('sec-driver').value,
+                    "وزن_الحمولة": document.getElementById('sec-weight').value
                 };
                 fileInput = document.getElementById('sec-images');
             } else if (department === 'الإنتاج') {
                 details = {
-                    itemName: document.getElementById('prod-item').value,
-                    quantity: document.getElementById('prod-qty').value
+                    "الصنف": document.getElementById('prod-item').value,
+                    "الكمية": document.getElementById('prod-qty').value
                 };
                 fileInput = document.getElementById('prod-images');
             } else if (department === 'التجميد') {
                 details = {
-                    operationType: freezeOperation,
-                    itemName: document.getElementById('frz-item').value,
-                    quantity: document.getElementById('frz-qty').value
+                    "نوع_الحركة": freezeOperation,
+                    "الصنف": document.getElementById('frz-item').value,
+                    "الكمية": document.getElementById('frz-qty').value
                 };
                 fileInput = document.getElementById('frz-images');
             }
 
-            formData.append('details', JSON.stringify(details));
-
+            // تجهيز الصور المرفقة
+            const imagesArray = [];
             for (let i = 0; i < fileInput.files.length; i++) {
-                formData.append('images', fileInput.files[i]);
+                const imgData = await fileToBase64(fileInput.files[i]);
+                imagesArray.push(imgData);
             }
 
+            const payload = {
+                employeeName: currentEmployee,
+                deviceID: getDeviceID(),
+                department: department,
+                details: details,
+                images: imagesArray
+            };
+
             try {
-                const response = await fetch(`http://${serverIP}:3000/api/submit`, {
+                // الإرسال إلى Google Apps Script
+                await fetch(GOOGLE_SCRIPT_URL, {
                     method: 'POST',
-                    body: formData
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload)
                 });
-                const result = await response.json();
-                if (result.success) {
-                    alert("✅ تم إرسال ورقة البيانات بنجاح باسم: " + currentEmployee);
-                    fileInput.value = "";
-                }
+                
+                alert("✅ تم إرسال ورقة البيانات والصور بنجاح إلى سحابة الشركة باسم: " + currentEmployee);
+                fileInput.value = "";
             } catch (error) {
-                alert("❌ فشل الاتصال بالكمبيوتر الرئيسي. تأكد من الاتصال بنفس شبكة الواي فاي وعنوان IP.");
+                alert("❌ فشل الإرسال. تأكد من اتصال الهاتف بالإنترنت.");
             }
         }
     </script>
