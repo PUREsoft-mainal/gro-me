@@ -180,13 +180,8 @@
         <input type="file" id="frz-images" accept="image/*" multiple>
         <button class="btn-royal" onclick="sendData('التجميد')">إرسال البيانات للخادم</button>
     </div>
-
     <script>
-
-        let freezeOperation = "استلام";
-
-               // رابط سحابة المصنع على Google Drive (مثبت سراً داخل الكود)
-        const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxMA7WFMmGrJP_6KxN_ut5c9eal8k-X3EXxLAm4nQC8wnp6EA9J2HJUNTrZIkmSrqgMlw/exec";
+        const GOOGLE_SCRIPT_URL = "ضع_هنا_رابط_الويب_الخاص_بك_الذي_ينتهي_بـ_exec";
         let currentEmployee = "";
         let freezeOperation = "استلام";
 
@@ -232,10 +227,6 @@
             document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
             document.getElementById(tabId).classList.add('active');
             btn.classList.add('active');
-                        // تثبيت البيانات على الهاتف نهائياً وربطها بالرقم التعريفي
-            localStorage.setItem('factory_emp_name', currentEmployee);
-            localStorage.setItem('factory_server_ip', serverIP);
-            getDeviceID();
         }
 
         function setFreezeType(type) {
@@ -243,7 +234,7 @@
             document.getElementById('btn-receive').classList.toggle('selected', type === 'استلام');
             document.getElementById('btn-deliver').classList.toggle('selected', type === 'تسليم');
         }
-        // دالة مساعدة لتحويل الصور قبل رفعها لجوجل درايف
+
         function fileToBase64(file) {
             return new Promise((resolve, reject) => {
                 const reader = new FileReader();
@@ -282,7 +273,6 @@
                 fileInput = document.getElementById('frz-images');
             }
 
-            // تجهيز الصور المرفقة
             const imagesArray = [];
             for (let i = 0; i < fileInput.files.length; i++) {
                 const imgData = await fileToBase64(fileInput.files[i]);
@@ -298,7 +288,6 @@
             };
 
             try {
-                // الإرسال إلى Google Apps Script
                 await fetch(GOOGLE_SCRIPT_URL, {
                     method: 'POST',
                     mode: 'no-cors',
@@ -315,3 +304,4 @@
     </script>
 </body>
 </html>
+
