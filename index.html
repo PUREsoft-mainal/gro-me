@@ -151,6 +151,10 @@
 
     <div id="security" class="section active box">
         <h3>قسم الأمن (تسجيل الواردات)</h3>
+        <div class="sub-btns">
+            <button class="sub-btn selected" id="btn-sec-in" onclick="setSecurityType('وارد')">وارد</button>
+            <button class="sub-btn" id="btn-sec-out" onclick="setSecurityType('صادر')">صادر</button>
+        </div>
         <input type="text" id="sec-car" placeholder="رقم السيارة">
         <input type="text" id="sec-driver" placeholder="اسم السائق">
         <input type="number" id="sec-weight" placeholder="وزن الحمولة">
@@ -184,6 +188,7 @@
         const GOOGLE_SCRIPT_URL = "ضع_هنا_رابط_الويب_الخاص_بك_الذي_ينتهي_بـ_exec";
         let currentEmployee = "";
         let freezeOperation = "استلام";
+        let securityOperation = "وارد";
 
         function getDeviceID() {
             let devId = localStorage.getItem('factory_device_id');
@@ -235,6 +240,12 @@
             document.getElementById('btn-deliver').classList.toggle('selected', type === 'تسليم');
         }
 
+                function setSecurityType(type) {
+            securityOperation = type;
+            document.getElementById('btn-sec-in').classList.toggle('selected', type === 'وارد');
+            document.getElementById('btn-sec-out').classList.toggle('selected', type === 'صادر');
+        }
+
         function fileToBase64(file) {
             return new Promise((resolve, reject) => {
                 const reader = new FileReader();
@@ -253,6 +264,7 @@
 
             if (department === 'الأمن') {
                 details = {
+                    "نوع_الحركة": securityOperation,
                     "رقم_السيارة": document.getElementById('sec-car').value,
                     "اسم_السائق": document.getElementById('sec-driver').value,
                     "وزن_الحمولة": document.getElementById('sec-weight').value
