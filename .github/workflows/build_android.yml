@@ -1,0 +1,68 @@
+name: Build Signed APK & AAB with AdMob
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: تحميل ملفات المستودع
+        uses: actions/checkout@v4
+
+      - name: تجهيز بيئة Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: تجهيز بيئة Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: تثبيت Capacitor وإضافة AdMob
+        run: |
+          npm install
+          npx cap init "The HONOR Factory" "com.thehonor.factory" --web-dir=www
+          npx cap add android
+
+      - name: إضافة معرف تطبيق AdMob ومزامنة الإضافات
+        run: |
+          sed -i 's/<\/application>/<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-3940256099942544~3347511713"\/><\/application>/g' android/app/src/main/AndroidManifest.xml
+          npx cap sync android
+
+      - name: دمج التوقيع وبناء ملفات APK و AAB
+        run: |
+          cp honor_master.jks android/app/
+          cat << 'EOF' >> android/app/build.gradle
+          android {
+              signingConfigs {
+                  release {
+                      storeFile file('honor_master.jks')
+                      storePassword 'Honor2026Pass'
+                      keyAlias 'honor_key'
+                      keyPassword 'Honor2026Pass'
+                  }
+              }
+              buildTypes {
+                  release {
+                      signingConfig signingConfigs.release
+                  }
+              }
+          }
+          EOF
+          cd android
+          ./gradlew assembleRelease bundleRelease
+
+      - name: رفع ملف APK الموقع
+        uses: actions/upload-artifact@v4
+        with:
+          name: Signed-APK
+          path: android/app/build/outputs/apk/release/app-release.apk
+
+      - name: رفع ملف AAB الموقع
+        uses: actions/upload-artifact@v4
+        with:
+          name: Signed-AAB
+          path: android/app/build/outputs/bundle/release/app-release.aab
