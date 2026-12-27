@@ -18,7 +18,7 @@
             color: #fff;
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             margin: 0;
-            padding: 15px;
+            padding: 15px 15px 75px 15px;
         }
         #login-overlay {
             position: fixed;
@@ -183,13 +183,6 @@
         <label>إرفاق صور (صورة أو أكثر):</label>
         <input type="file" id="frz-images" accept="image/*" multiple>
         <button class="btn-royal" onclick="sendData('التجميد')">إرسال البيانات للخادم</button>
-        body {
-            background-color: var(--bg-dark);
-            color: #fff;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            margin: 0;
-            padding: 15px 15px 75px 15px; /* مسافة سفلية لشريط الإعلان */
-        }
 
     </div>
 
@@ -355,19 +348,23 @@
             }
         }
 
-import { AdMob, BannerAdSize, BannerAdPosition } from '@capacitor-community/admob';
-
-async function showBottomBanner() {
-    await AdMob.initialize();
-    await AdMob.showBanner({
-        adId: 'ca-app-pub-3940256099942544/6300978111', // ضع معرف البانر الخاص بك هنا
-        adSize: BannerAdSize.ADAPTIVE_BANNER,
-        position: BannerAdPosition.BOTTOM_CENTER,
-        margin: 0
-    });
-}
-showBottomBanner();
-
+        // تشغيل إعلان AdMob السفلي تلقائياً داخل تطبيق الأندرويد
+        document.addEventListener('deviceready', async () => {
+            if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob) {
+                const { AdMob } = window.Capacitor.Plugins;
+                try {
+                    await AdMob.initialize();
+                    await AdMob.showBanner({
+                        adId: 'ca-app-pub-3940256099942544/6300978111', // ضع معرف وحدة البانر الخاص بك هنا
+                        adSize: 'ADAPTIVE_BANNER',
+                        position: 'BOTTOM_CENTER',
+                        margin: 0
+                    });
+                } catch (e) {
+                    console.log('AdMob Error:', e);
+                }
+            }
+        });
 
     </script>
 </body>
