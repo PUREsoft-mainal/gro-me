@@ -182,20 +182,8 @@
     </div>
 
     <script>
-        let currentEmployee = "";
-        let serverIP = "";
-        let freezeOperation = "استلام";
 
-                // توليد أو استرجاع الرقم التعريفي الفريد للهاتف (بصمة الجهاز)
-        function getDeviceID() {
-            let devId = localStorage.getItem('factory_device_id');
-            if (!devId) {
-                const rawFingerprint = navigator.userAgent + screen.width + "x" + screen.height + navigator.language;
-                devId = 'DEV-' + btoa(rawFingerprint).substring(0, 12) + '-' + Math.floor(1000 + Math.random() * 9000);
-                localStorage.setItem('factory_device_id', devId);
-            }
-            return devId;
-        }
+        let freezeOperation = "استلام";
 
                // رابط سحابة المصنع على Google Drive (مثبت سراً داخل الكود)
         const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxMA7WFMmGrJP_6KxN_ut5c9eal8k-X3EXxLAm4nQC8wnp6EA9J2HJUNTrZIkmSrqgMlw/exec";
