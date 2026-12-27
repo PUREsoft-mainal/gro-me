@@ -144,7 +144,6 @@
 
     <div class="emp-badge">
         <span>الموظف: <strong id="display-emp-name" style="color:var(--gold)"></strong></span>
-        <span onclick="location.reload()" style="color:var(--cyan-neon); cursor:pointer;">تغيير</span>
     </div>
 
     <div class="tabs">
@@ -190,6 +189,31 @@
         let serverIP = "";
         let freezeOperation = "استلام";
 
+                // توليد أو استرجاع الرقم التعريفي الفريد للهاتف (بصمة الجهاز)
+        function getDeviceID() {
+            let devId = localStorage.getItem('factory_device_id');
+            if (!devId) {
+                const rawFingerprint = navigator.userAgent + screen.width + "x" + screen.height + navigator.language;
+                devId = 'DEV-' + btoa(rawFingerprint).substring(0, 12) + '-' + Math.floor(1000 + Math.random() * 9000);
+                localStorage.setItem('factory_device_id', devId);
+            }
+            return devId;
+        }
+
+        // الفحص التلقائي عند فتح التطبيق: إذا كان الهاتف مسجلاً يفتح فوراً دون شاشة تسجيل
+        window.onload = function() {
+            const savedName = localStorage.getItem('factory_emp_name');
+            const savedIP = localStorage.getItem('factory_server_ip');
+            const deviceID = getDeviceID();
+
+            if (savedName && savedIP && deviceID) {
+                currentEmployee = savedName;
+                serverIP = savedIP;
+                document.getElementById('display-emp-name').innerText = currentEmployee;
+                document.getElementById('login-overlay').style.display = 'none';
+            }
+        };
+
         function unlockApp() {
             const nameInput = document.getElementById('emp-name-input').value.trim();
             const ipInput = document.getElementById('server-ip-input').value.trim();
@@ -215,6 +239,10 @@
             document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
             document.getElementById(tabId).classList.add('active');
             btn.classList.add('active');
+                        // تثبيت البيانات على الهاتف نهائياً وربطها بالرقم التعريفي
+            localStorage.setItem('factory_emp_name', currentEmployee);
+            localStorage.setItem('factory_server_ip', serverIP);
+            getDeviceID();
         }
 
         function setFreezeType(type) {
@@ -226,6 +254,7 @@
         async function sendData(department) {
             const formData = new FormData();
             formData.append('employeeName', currentEmployee);
+            formData.append('deviceID', getDeviceID());
             formData.append('department', department);
 
             let details = {};
