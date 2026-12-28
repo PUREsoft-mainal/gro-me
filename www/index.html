@@ -202,7 +202,7 @@
             return devId;
         }
 
-        window.onload = function() {
+        window.onload = async function() {
             const savedName = localStorage.getItem('factory_emp_name');
             const deviceID = getDeviceID();
 
@@ -210,6 +210,21 @@
                 currentEmployee = savedName;
                 document.getElementById('display-emp-name').innerText = currentEmployee;
                 document.getElementById('login-overlay').style.display = 'none';
+            }
+
+            if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob) {
+                const { AdMob } = window.Capacitor.Plugins;
+                try {
+                    await AdMob.initialize();
+                    await AdMob.showBanner({
+                        adId: 'ca-app-pub-3940256099942544/6300978111',
+                        adSize: 'ADAPTIVE_BANNER',
+                        position: 'BOTTOM_CENTER',
+                        margin: 0
+                    });
+                } catch (e) {
+                    console.log('AdMob Error:', e);
+                }
             }
         };
 
@@ -242,7 +257,7 @@
             document.getElementById('btn-deliver').classList.toggle('selected', type === 'تسليم');
         }
 
-       function setSecurityType(type) {
+        function setSecurityType(type) {
             securityOperation = type;
             document.getElementById('btn-sec-in').classList.toggle('selected', type === 'وارد');
             document.getElementById('btn-sec-out').classList.toggle('selected', type === 'صادر');
@@ -262,7 +277,6 @@
         }
 
         async function sendData(department, btn) {
-            // 1. فحص الحقول لمنع إرسال بيانات فارغة (يجب أن يكون منفصلاً في البداية)
             if (department === 'الأمن') {
                 if (!document.getElementById('sec-car').value.trim() || 
                     !document.getElementById('sec-driver').value.trim() || 
@@ -283,6 +297,7 @@
                     return;
                 }
             }
+
             let details = {};
             let fileInput;
 
@@ -314,21 +329,21 @@
                 btn.innerText = "⏳ جاري الإرسال للخادم...";
             }
 
-            const imagesArray = [];
-            for (let i = 0; i < fileInput.files.length; i++) {
-                const imgData = await fileToBase64(fileInput.files[i]);
-                imagesArray.push(imgData);
-            }
-
-            const payload = {
-                employeeName: currentEmployee,
-                deviceID: getDeviceID(),
-                department: department,
-                details: details,
-                images: imagesArray
-            };
-
             try {
+                const imagesArray = [];
+                for (let i = 0; i < fileInput.files.length; i++) {
+                    const imgData = await fileToBase64(fileInput.files[i]);
+                    imagesArray.push(imgData);
+                }
+
+                const payload = {
+                    employeeName: currentEmployee,
+                    deviceID: getDeviceID(),
+                    department: department,
+                    details: details,
+                    images: imagesArray
+                };
+
                 await fetch(GOOGLE_SCRIPT_URL, {
                     method: 'POST',
                     mode: 'no-cors',
@@ -357,36 +372,7 @@
                     btn.innerText = "إرسال البيانات للخادم";
                 }
             }
-
         }
-
-window.onload = async function() {
-    const savedName = localStorage.getItem('factory_emp_name');
-    const deviceID = getDeviceID();
-
-    if (savedName && deviceID) {
-        currentEmployee = savedName;
-        document.getElementById('display-emp-name').innerText = currentEmployee;
-        document.getElementById('login-overlay').style.display = 'none';
-    }
-
-    if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob) {
-        const { AdMob } = window.Capacitor.Plugins;
-        try {
-            await AdMob.initialize();
-            await AdMob.showBanner({
-                adId: 'ca-app-pub-3940256099942544/6300978111',
-                adSize: 'ADAPTIVE_BANNER',
-                position: 'BOTTOM_CENTER',
-                margin: 0
-            });
-        } catch (e) {
-            console.log('AdMob Error:', e);
-        }
-    }
-};
-
-
     </script>
 </body>
 </html>
