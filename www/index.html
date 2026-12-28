@@ -160,7 +160,7 @@
         <input type="number" id="sec-weight" placeholder="وزن الحمولة">
         <label>إرفاق صور (صورة أو أكثر):</label>
         <input type="file" id="sec-images" accept="image/*" multiple>
-        <button class="btn-royal" onclick="sendData('الأمن')">إرسال البيانات للخادم</button>
+        <button class="btn-royal" onclick="sendData('الأمن', this)">إرسال البيانات للخادم</button>
     </div>
 
     <div id="production" class="section box">
@@ -169,7 +169,7 @@
         <input type="number" id="prod-qty" placeholder="الكمية">
         <label>إرفاق صور (صورة أو أكثر):</label>
         <input type="file" id="prod-images" accept="image/*" multiple>
-        <button class="btn-royal" onclick="sendData('الإنتاج')">إرسال البيانات للخادم</button>
+        <button class="btn-royal" onclick="sendData('الإنتاج', this)">إرسال البيانات للخادم</button>
     </div>
 
     <div id="freezing" class="section box">
@@ -182,12 +182,12 @@
         <input type="number" id="frz-qty" placeholder="الكمية">
         <label>إرفاق صور (صورة أو أكثر):</label>
         <input type="file" id="frz-images" accept="image/*" multiple>
-        <button class="btn-royal" onclick="sendData('التجميد')">إرسال البيانات للخادم</button>
+        <button class="btn-royal" onclick="sendData('التجميد', this)">إرسال البيانات للخادم</button>
 
     </div>
 
     <script>
-        const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxMA7WFMmGrJP_6KxN_ut5c9eal8k-X3EXxLAm4nQC8wnp6EA9J2HJUNTrZIkmSrqgMlw/exe";
+        const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxMA7WFMmGrJP_6KxN_ut5c9eal8k-X3EXxLAm4nQC8wnp6EA9J2HJUNTrZIkmSrqgMlw/exec";
         let currentEmployee = "";
         let freezeOperation = "استلام";
         let securityOperation = "وارد";
