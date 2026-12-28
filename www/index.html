@@ -242,10 +242,11 @@
             document.getElementById('btn-deliver').classList.toggle('selected', type === 'تسليم');
         }
 
-                function setSecurityType(type) {
+       function setSecurityType(type) {
             securityOperation = type;
             document.getElementById('btn-sec-in').classList.toggle('selected', type === 'وارد');
             document.getElementById('btn-sec-out').classList.toggle('selected', type === 'صادر');
+            document.querySelector('#security h3').innerText = `قسم الأمن (تسجيل ${type === 'وارد' ? 'الواردات' : 'الصادرات'})`;
         }
 
         function fileToBase64(file) {
@@ -260,7 +261,7 @@
             });
         }
 
-        async function sendData(department) {
+        async function sendData(department, btn) {
             // 1. فحص الحقول لمنع إرسال بيانات فارغة (يجب أن يكون منفصلاً في البداية)
             if (department === 'الأمن') {
                 if (!document.getElementById('sec-car').value.trim() || 
@@ -308,6 +309,11 @@
                 fileInput = document.getElementById('frz-images');
             }
 
+            if (btn) {
+                btn.disabled = true;
+                btn.innerText = "⏳ جاري الإرسال للخادم...";
+            }
+
             const imagesArray = [];
             for (let i = 0; i < fileInput.files.length; i++) {
                 const imgData = await fileToBase64(fileInput.files[i]);
@@ -345,26 +351,41 @@
                 fileInput.value = "";
             } catch (error) {
                 alert("❌ فشل الإرسال. تأكد من اتصال الهاتف بالإنترنت.");
-            }
-        }
-
-        // تشغيل إعلان AdMob السفلي تلقائياً داخل تطبيق الأندرويد
-        document.addEventListener('deviceready', async () => {
-            if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob) {
-                const { AdMob } = window.Capacitor.Plugins;
-                try {
-                    await AdMob.initialize();
-                    await AdMob.showBanner({
-                        adId: 'ca-app-pub-3940256099942544/6300978111', // ضع معرف وحدة البانر الخاص بك هنا
-                        adSize: 'ADAPTIVE_BANNER',
-                        position: 'BOTTOM_CENTER',
-                        margin: 0
-                    });
-                } catch (e) {
-                    console.log('AdMob Error:', e);
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerText = "إرسال البيانات للخادم";
                 }
             }
-        });
+
+        }
+
+window.onload = async function() {
+    const savedName = localStorage.getItem('factory_emp_name');
+    const deviceID = getDeviceID();
+
+    if (savedName && deviceID) {
+        currentEmployee = savedName;
+        document.getElementById('display-emp-name').innerText = currentEmployee;
+        document.getElementById('login-overlay').style.display = 'none';
+    }
+
+    if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob) {
+        const { AdMob } = window.Capacitor.Plugins;
+        try {
+            await AdMob.initialize();
+            await AdMob.showBanner({
+                adId: 'ca-app-pub-3940256099942544/6300978111',
+                adSize: 'ADAPTIVE_BANNER',
+                position: 'BOTTOM_CENTER',
+                margin: 0
+            });
+        } catch (e) {
+            console.log('AdMob Error:', e);
+        }
+    }
+};
+
 
     </script>
 </body>
